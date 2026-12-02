@@ -10,9 +10,8 @@
   <link rel="stylesheet" href="./css/variables.css">
   <link rel="stylesheet" href="./css/style.css">
   <style>
-    /* Garantia de centralização, largura e espaçamento na página de login */
     .login-wrapper {
-      min-height: calc(100vh - 96px);
+      min-height: calc(100vh - 92px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -21,7 +20,7 @@
 
     .login-card {
       width: 100%;
-      max-width: 480px;
+      max-width: 500px;
       margin: 0 auto;
       background-color: var(--bg-surface, #0F172A);
       color: var(--text-main, #F5F2EB);
@@ -35,8 +34,42 @@
     .login-card__sub {
       color: var(--text-muted, #CBD5E1);
       font-size: 0.92rem;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
       line-height: 1.55;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 4px;
+      margin-bottom: 20px;
+      background-color: var(--bg-surface-alt, rgba(15, 23, 42, 0.65));
+      border: 1px solid var(--border-color, rgba(197, 160, 89, 0.25));
+      border-radius: var(--radius-md, 8px);
+    }
+
+    .auth-tab {
+      background: transparent;
+      color: var(--text-muted, #CBD5E1);
+      border: 1px solid transparent;
+      border-radius: calc(var(--radius-md, 8px) - 2px);
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .auth-tab.is-active {
+      background-color: var(--color-primary, #16213E);
+      color: #F5F2EB;
+      border-color: var(--color-accent, #C5A059);
+    }
+
+    .auth-panel[hidden] {
+      display: none;
     }
 
     .login-form {
@@ -74,7 +107,7 @@
 
     .login-card .checkbox-row {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 10px;
       margin-top: 2px;
     }
@@ -82,7 +115,7 @@
     .login-card .checkbox-row input[type="checkbox"] {
       width: 16px;
       height: 16px;
-      margin: 0;
+      margin: 2px 0 0;
       flex-shrink: 0;
       cursor: pointer;
     }
@@ -96,6 +129,38 @@
       width: 100%;
       text-align: center;
       margin-top: 4px;
+    }
+
+    .login-footer-bar {
+      background-color: var(--color-primary-deep, #070B14);
+      color: #CBD5E1;
+      border-top: 1px solid rgba(197, 160, 89, 0.28);
+      padding: 10px 0;
+      font-size: 0.82rem;
+    }
+
+    .login-footer-bar__content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .login-footer-bar__links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .login-footer-bar a {
+      color: #CBD5E1;
+      text-decoration: none;
+    }
+
+    .login-footer-bar a:hover {
+      color: #E2C275;
     }
   </style>
 </head>
@@ -118,7 +183,7 @@
 
   <main id="login-principal" class="login-wrapper">
     <section class="login-card" aria-labelledby="login-titulo">
-      <a href="index.html" class="brand" style="margin-bottom: 20px;">
+      <a href="index.html" class="brand" style="margin-bottom: 18px;">
         <svg class="brand__monogram" viewBox="0 0 64 64" fill="none" aria-hidden="true">
           <rect x="2" y="2" width="60" height="60" rx="8" fill="#0F172A" stroke="#C5A059" stroke-width="2.5"/>
           <path d="M31 14V44C31 48.5 27.5 51 23 51C19.5 51 17 48.8 17 45.5" stroke="#C5A059" stroke-width="3.2" stroke-linecap="square"/>
@@ -132,39 +197,96 @@
       </a>
 
       <h1 id="login-titulo">Área do Cliente</h1>
-      <p class="login-card__sub">Acompanhe o cronograma da sua obra, extratos financeiros, contratos de locação ou dossiês de investimento.</p>
+      <p id="login-sub" class="login-card__sub">Acompanhe o cronograma da sua obra, extratos financeiros, contratos de locação ou dossiês de investimento.</p>
 
-      <form id="login-form" class="login-form">
-        <div class="form-group">
-          <label for="login-perfil">Perfil de Acesso</label>
-          <select id="login-perfil">
-            <option value="Cliente / Investidor">Cliente / Investidor</option>
-            <option value="Locatário / Proprietário">Locatário / Proprietário</option>
-            <option value="Corretor Associado (CRECI)">Corretor Associado (CRECI)</option>
-          </select>
-        </div>
+      <div class="auth-tabs" role="tablist" aria-label="Modo de acesso ao portal">
+        <button type="button" role="tab" id="tab-entrar" class="auth-tab is-active" aria-selected="true" aria-controls="panel-entrar">
+          Entrar
+        </button>
+        <button type="button" role="tab" id="tab-cadastro" class="auth-tab" aria-selected="false" aria-controls="panel-cadastro">
+          Criar Conta
+        </button>
+      </div>
 
-        <div class="form-group">
-          <label for="login-email">E-mail ou CPF *</label>
-          <input type="text" id="login-email" placeholder="seuemail@exemplo.com" required>
-        </div>
-
-        <div class="form-group">
-          <label for="login-senha">Senha *</label>
-          <div class="password-row">
-            <input type="password" id="login-senha" placeholder="Digite sua senha" required>
-            <button type="button" id="btn-toggle-pass" class="btn-a11y" aria-label="Mostrar ou ocultar senha">Mostrar</button>
+      <!-- Aba 1: Entrar -->
+      <div id="panel-entrar" class="auth-panel" role="tabpanel" aria-labelledby="tab-entrar">
+        <form id="login-form" class="login-form">
+          <div class="form-group">
+            <label for="login-perfil">Perfil de Acesso</label>
+            <select id="login-perfil">
+              <option value="Cliente / Investidor">Cliente / Investidor</option>
+              <option value="Locatário / Proprietário">Locatário / Proprietário</option>
+              <option value="Corretor Associado (CRECI)">Corretor Associado (CRECI)</option>
+            </select>
           </div>
-        </div>
 
-        <div class="checkbox-row">
-          <input type="checkbox" id="login-lembrar">
-          <label for="login-lembrar">Manter sessão ativa neste dispositivo</label>
-        </div>
+          <div class="form-group">
+            <label for="login-email">E-mail ou CPF *</label>
+            <input type="text" id="login-email" placeholder="seuemail@exemplo.com" required>
+          </div>
 
-        <button type="submit" class="btn-cta">Acessar Portal</button>
-        <p id="login-feedback" class="search-feedback" aria-live="polite"></p>
-      </form>
+          <div class="form-group">
+            <label for="login-senha">Senha *</label>
+            <div class="password-row">
+              <input type="password" id="login-senha" placeholder="Digite sua senha" required>
+              <button type="button" id="btn-toggle-pass" class="btn-a11y" aria-label="Mostrar ou ocultar senha">Mostrar</button>
+            </div>
+          </div>
+
+          <div class="checkbox-row">
+            <input type="checkbox" id="login-lembrar">
+            <label for="login-lembrar">Manter sessão ativa neste dispositivo</label>
+          </div>
+
+          <button type="submit" class="btn-cta">Acessar Portal</button>
+          <p id="login-feedback" class="search-feedback" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <!-- Aba 2: Cadastro de Novo Usuário -->
+      <div id="panel-cadastro" class="auth-panel" role="tabpanel" aria-labelledby="tab-cadastro" hidden>
+        <form id="register-form" class="login-form">
+          <div class="form-group">
+            <label for="cad-perfil">Perfil Desejado</label>
+            <select id="cad-perfil">
+              <option value="Cliente / Investidor">Cliente / Investidor</option>
+              <option value="Locatário / Proprietário">Locatário / Proprietário</option>
+              <option value="Corretor Associado (CRECI)">Corretor Associado (CRECI)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="cad-nome">Nome Completo *</label>
+            <input type="text" id="cad-nome" placeholder="Seu nome completo" required>
+          </div>
+
+          <div class="form-group">
+            <label for="cad-email">E-mail *</label>
+            <input type="email" id="cad-email" placeholder="seuemail@exemplo.com" required>
+          </div>
+
+          <div class="form-group">
+            <label for="cad-cpf">CPF *</label>
+            <input type="text" id="cad-cpf" placeholder="000.000.000-00" required>
+          </div>
+
+          <div class="form-group">
+            <label for="cad-senha">Criar Senha *</label>
+            <div class="password-row">
+              <input type="password" id="cad-senha" placeholder="Mínimo de 8 caracteres" minlength="8" required>
+              <button type="button" id="btn-toggle-cad-pass" class="btn-a11y" aria-label="Mostrar ou ocultar senha do cadastro">Mostrar</button>
+            </div>
+          </div>
+
+          <div class="checkbox-row">
+            <input type="checkbox" id="cad-lgpd" required>
+            <label for="cad-lgpd">Concordo com os termos de uso e política de privacidade (LGPD — Lei nº 13.709/2018).</label>
+          </div>
+
+          <button type="submit" class="btn-cta">Cadastrar no Portal</button>
+          <p id="register-feedback" class="search-feedback" aria-live="polite"></p>
+        </form>
+      </div>
 
       <div id="portal-preview" class="portal-preview" hidden>
         <h2 id="portal-preview-title">Resumo da Carteira</h2>
@@ -173,360 +295,71 @@
     </section>
   </main>
 
-  <script src="./js/main.js"></script>
-</body>
-</html><!DOCTYPE html>
-<html lang="pt-BR" data-theme="light">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal do Cliente | JoãoFialho Incorporações & Imóveis</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/variables.css">
-  <link rel="stylesheet" href="./css/style.css">
-  <style>
-    /* Garantia de centralização, largura e espaçamento na página de login */
-    .login-wrapper {
-      min-height: calc(100vh - 96px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 40px 16px;
-    }
-
-    .login-card {
-      width: 100%;
-      max-width: 480px;
-      margin: 0 auto;
-      background-color: var(--bg-surface, #0F172A);
-      color: var(--text-main, #F5F2EB);
-      border: 1px solid var(--border-color, rgba(197, 160, 89, 0.25));
-      border-top: 4px solid var(--color-accent, #C5A059);
-      border-radius: var(--radius-lg, 12px);
-      padding: 32px;
-      box-shadow: var(--shadow-card, 0 18px 40px rgba(0, 0, 0, 0.35));
-    }
-
-    .login-card__sub {
-      color: var(--text-muted, #CBD5E1);
-      font-size: 0.92rem;
-      margin-bottom: 22px;
-      line-height: 1.55;
-    }
-
-    .login-form {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .login-form .form-group {
-      width: 100%;
-    }
-
-    .login-form .form-group input,
-    .login-form .form-group select {
-      width: 100%;
-    }
-
-    .password-row {
-      display: flex;
-      align-items: stretch;
-      gap: 10px;
-      width: 100%;
-    }
-
-    .password-row input {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-
-    .password-row .btn-a11y {
-      padding: 0 14px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .login-card .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 2px;
-    }
-
-    .login-card .checkbox-row input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      margin: 0;
-      flex-shrink: 0;
-      cursor: pointer;
-    }
-
-    .login-card .checkbox-row label {
-      cursor: pointer;
-      line-height: 1.4;
-    }
-
-    .login-form .btn-cta {
-      width: 100%;
-      text-align: center;
-      margin-top: 4px;
-    }
-  </style>
-</head>
-<body>
-
-  <a href="#login-principal" class="skip-link">Pular para o formulário de acesso</a>
-
-  <div class="a11y-bar" role="region" aria-label="Ferramentas de Acessibilidade">
-    <div class="container a11y-bar__content">
-      <a href="index.html" class="a11y-bar__label" style="text-decoration: none;">← Voltar para o Portal JoãoFialho</a>
-      <div class="a11y-bar__controls">
-        <span class="a11y-bar__label">Acessibilidade:</span>
-        <button type="button" id="btn-font-decrease" class="btn-a11y" aria-label="Diminuir fonte">A-</button>
-        <button type="button" id="btn-font-reset" class="btn-a11y" aria-label="Fonte padrão">A</button>
-        <button type="button" id="btn-font-increase" class="btn-a11y" aria-label="Aumentar fonte">A+</button>
-        <button type="button" id="btn-theme-toggle" class="btn-a11y" aria-pressed="false">🌙 Modo Escuro</button>
+  <footer class="login-footer-bar" aria-label="Rodapé de navegação e acessibilidade">
+    <div class="container login-footer-bar__content">
+      <span>CRECI-DF 28.490-J • JoãoFialho Incorporações & Imóveis</span>
+      <div class="login-footer-bar__links">
+        <a href="index.html">← Voltar ao Início</a>
+        <a href="index.html#contato">Private Desk</a>
       </div>
     </div>
-  </div>
-
-  <main id="login-principal" class="login-wrapper">
-    <section class="login-card" aria-labelledby="login-titulo">
-      <a href="index.html" class="brand" style="margin-bottom: 20px;">
-        <svg class="brand__monogram" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <rect x="2" y="2" width="60" height="60" rx="8" fill="#0F172A" stroke="#C5A059" stroke-width="2.5"/>
-          <path d="M31 14V44C31 48.5 27.5 51 23 51C19.5 51 17 48.8 17 45.5" stroke="#C5A059" stroke-width="3.2" stroke-linecap="square"/>
-          <path d="M31 15.5H47" stroke="#C5A059" stroke-width="3.2" stroke-linecap="square"/>
-          <path d="M31 30H43" stroke="#C5A059" stroke-width="3.2" stroke-linecap="square"/>
-        </svg>
-        <div>
-          <div class="brand__wordmark"><span>João</span><strong>Fialho</strong></div>
-          <span class="brand__sub">Portal Exclusivo</span>
-        </div>
-      </a>
-
-      <h1 id="login-titulo">Área do Cliente</h1>
-      <p class="login-card__sub">Acompanhe o cronograma da sua obra, extratos financeiros, contratos de locação ou dossiês de investimento.</p>
-
-      <form id="login-form" class="login-form">
-        <div class="form-group">
-          <label for="login-perfil">Perfil de Acesso</label>
-          <select id="login-perfil">
-            <option value="Cliente / Investidor">Cliente / Investidor</option>
-            <option value="Locatário / Proprietário">Locatário / Proprietário</option>
-            <option value="Corretor Associado (CRECI)">Corretor Associado (CRECI)</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="login-email">E-mail ou CPF *</label>
-          <input type="text" id="login-email" placeholder="seuemail@exemplo.com" required>
-        </div>
-
-        <div class="form-group">
-          <label for="login-senha">Senha *</label>
-          <div class="password-row">
-            <input type="password" id="login-senha" placeholder="Digite sua senha" required>
-            <button type="button" id="btn-toggle-pass" class="btn-a11y" aria-label="Mostrar ou ocultar senha">Mostrar</button>
-          </div>
-        </div>
-
-        <div class="checkbox-row">
-          <input type="checkbox" id="login-lembrar">
-          <label for="login-lembrar">Manter sessão ativa neste dispositivo</label>
-        </div>
-
-        <button type="submit" class="btn-cta">Acessar Portal</button>
-        <p id="login-feedback" class="search-feedback" aria-live="polite"></p>
-      </form>
-
-      <div id="portal-preview" class="portal-preview" hidden>
-        <h2 id="portal-preview-title">Resumo da Carteira</h2>
-        <ul id="portal-preview-list"></ul>
-      </div>
-    </section>
-  </main>
+  </footer>
 
   <script src="./js/main.js"></script>
-</body>
-</html><!DOCTYPE html>
-<html lang="pt-BR" data-theme="light">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal do Cliente | JoãoFialho Incorporações & Imóveis</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/variables.css">
-  <link rel="stylesheet" href="./css/style.css">
-  <style>
-    /* Garantia de centralização, largura e espaçamento na página de login */
-    .login-wrapper {
-      min-height: calc(100vh - 96px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 40px 16px;
-    }
+  <script>
+    (function () {
+      const tabEntrar = document.getElementById("tab-entrar");
+      const tabCadastro = document.getElementById("tab-cadastro");
+      const panelEntrar = document.getElementById("panel-entrar");
+      const panelCadastro = document.getElementById("panel-cadastro");
+      const subTexto = document.getElementById("login-sub");
+      const registerForm = document.getElementById("register-form");
+      const registerFeedback = document.getElementById("register-feedback");
+      const btnToggleCadPass = document.getElementById("btn-toggle-cad-pass");
+      const cadSenha = document.getElementById("cad-senha");
 
-    .login-card {
-      width: 100%;
-      max-width: 480px;
-      margin: 0 auto;
-      background-color: var(--bg-surface, #0F172A);
-      color: var(--text-main, #F5F2EB);
-      border: 1px solid var(--border-color, rgba(197, 160, 89, 0.25));
-      border-top: 4px solid var(--color-accent, #C5A059);
-      border-radius: var(--radius-lg, 12px);
-      padding: 32px;
-      box-shadow: var(--shadow-card, 0 18px 40px rgba(0, 0, 0, 0.35));
-    }
+      function setMode(mode) {
+        const isLogin = mode === "entrar";
+        tabEntrar.classList.toggle("is-active", isLogin);
+        tabCadastro.classList.toggle("is-active", !isLogin);
+        tabEntrar.setAttribute("aria-selected", String(isLogin));
+        tabCadastro.setAttribute("aria-selected", String(!isLogin));
+        panelEntrar.hidden = !isLogin;
+        panelCadastro.hidden = isLogin;
 
-    .login-card__sub {
-      color: var(--text-muted, #CBD5E1);
-      font-size: 0.92rem;
-      margin-bottom: 22px;
-      line-height: 1.55;
-    }
+        if (subTexto) {
+          subTexto.textContent = isLogin
+            ? "Acompanhe o cronograma da sua obra, extratos financeiros, contratos de locação ou dossiês de investimento."
+            : "Crie seu acesso para salvar imóveis favoritos, acompanhar propostas e receber dossiês exclusivos no DF.";
+        }
+      }
 
-    .login-form {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
+      if (tabEntrar && tabCadastro) {
+        tabEntrar.addEventListener("click", () => setMode("entrar"));
+        tabCadastro.addEventListener("click", () => setMode("cadastro"));
+      }
 
-    .login-form .form-group {
-      width: 100%;
-    }
+      if (btnToggleCadPass && cadSenha) {
+        btnToggleCadPass.addEventListener("click", () => {
+          const isPassword = cadSenha.type === "password";
+          cadSenha.type = isPassword ? "text" : "password";
+          btnToggleCadPass.textContent = isPassword ? "Ocultar" : "Mostrar";
+        });
+      }
 
-    .login-form .form-group input,
-    .login-form .form-group select {
-      width: 100%;
-    }
+      if (registerForm && registerFeedback) {
+        registerForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const nome = document.getElementById("cad-nome").value.trim();
+          const email = document.getElementById("cad-email").value.trim();
+          const perfil = document.getElementById("cad-perfil").value;
 
-    .password-row {
-      display: flex;
-      align-items: stretch;
-      gap: 10px;
-      width: 100%;
-    }
-
-    .password-row input {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-
-    .password-row .btn-a11y {
-      padding: 0 14px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .login-card .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 2px;
-    }
-
-    .login-card .checkbox-row input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      margin: 0;
-      flex-shrink: 0;
-      cursor: pointer;
-    }
-
-    .login-card .checkbox-row label {
-      cursor: pointer;
-      line-height: 1.4;
-    }
-
-    .login-form .btn-cta {
-      width: 100%;
-      text-align: center;
-      margin-top: 4px;
-    }
-  </style>
-</head>
-<body>
-
-  <a href="#login-principal" class="skip-link">Pular para o formulário de acesso</a>
-
-  <div class="a11y-bar" role="region" aria-label="Ferramentas de Acessibilidade">
-    <div class="container a11y-bar__content">
-      <a href="index.html" class="a11y-bar__label" style="text-decoration: none;">← Voltar para o Portal JoãoFialho</a>
-      <div class="a11y-bar__controls">
-        <span class="a11y-bar__label">Acessibilidade:</span>
-        <button type="button" id="btn-font-decrease" class="btn-a11y" aria-label="Diminuir fonte">A-</button>
-        <button type="button" id="btn-font-reset" class="btn-a11y" aria-label="Fonte padrão">A</button>
-        <button type="button" id="btn-font-increase" class="btn-a11y" aria-label="Aumentar fonte">A+</button>
-        <button type="button" id="btn-theme-toggle" class="btn-a11y" aria-pressed="false">🌙 Modo Escuro</button>
-      </div>
-    </div>
-  </div>
-
-  <main id="login-principal" class="login-wrapper">
-    <section class="login-card" aria-labelledby="login-titulo">
-      <a href="index.html" class="brand" style="margin-bottom: 20px;">
-        <svg class="brand__monogram" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <rect x="2" y="2" width="60" height="60" rx="8" fill="#0F172A" stroke="#C5A059" stroke-width="2.5"/>
-          <path d="M31 14V44C31 48.5 27.5 51 23 51C19.5 51 17 48.8 17 45.5" stroke="#C5A059" stroke-width="3.2" stroke-linecap="square"/>
-          <path d="M31 15.5H47" stroke="#C5A059" stroke-width="3.2" stroke-linecap="square"/>
-          <path d="M31 30H43" stroke="#C5A059" stroke-width="3.2" stroke-linecap="square"/>
-        </svg>
-        <div>
-          <div class="brand__wordmark"><span>João</span><strong>Fialho</strong></div>
-          <span class="brand__sub">Portal Exclusivo</span>
-        </div>
-      </a>
-
-      <h1 id="login-titulo">Área do Cliente</h1>
-      <p class="login-card__sub">Acompanhe o cronograma da sua obra, extratos financeiros, contratos de locação ou dossiês de investimento.</p>
-
-      <form id="login-form" class="login-form">
-        <div class="form-group">
-          <label for="login-perfil">Perfil de Acesso</label>
-          <select id="login-perfil">
-            <option value="Cliente / Investidor">Cliente / Investidor</option>
-            <option value="Locatário / Proprietário">Locatário / Proprietário</option>
-            <option value="Corretor Associado (CRECI)">Corretor Associado (CRECI)</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="login-email">E-mail ou CPF *</label>
-          <input type="text" id="login-email" placeholder="seuemail@exemplo.com" required>
-        </div>
-
-        <div class="form-group">
-          <label for="login-senha">Senha *</label>
-          <div class="password-row">
-            <input type="password" id="login-senha" placeholder="Digite sua senha" required>
-            <button type="button" id="btn-toggle-pass" class="btn-a11y" aria-label="Mostrar ou ocultar senha">Mostrar</button>
-          </div>
-        </div>
-
-        <div class="checkbox-row">
-          <input type="checkbox" id="login-lembrar">
-          <label for="login-lembrar">Manter sessão ativa neste dispositivo</label>
-        </div>
-
-        <button type="submit" class="btn-cta">Acessar Portal</button>
-        <p id="login-feedback" class="search-feedback" aria-live="polite"></p>
-      </form>
-
-      <div id="portal-preview" class="portal-preview" hidden>
-        <h2 id="portal-preview-title">Resumo da Carteira</h2>
-        <ul id="portal-preview-list"></ul>
-      </div>
-    </section>
-  </main>
-
-  <script src="./js/main.js"></script>
+          registerFeedback.textContent =
+            `Cadastro solicitado para ${nome} (${perfil}) com o e-mail ${email}. Você já pode alternar para a aba "Entrar" para testar o acesso.`;
+          registerForm.reset();
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
